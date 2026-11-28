@@ -12,6 +12,7 @@ from my_modules.aws.my_sns_client import MySNSClient
 from my_modules.common_functions import MakeYtsheetUrl
 from my_modules.constants.env_keys import GET_YTSHEET_INTERVAL_SECONDS
 from requests import Response, get
+from requests.exceptions import ConnectTimeout, ReadTimeout
 
 """
 ゆとシートデータを取得
@@ -60,7 +61,29 @@ def getYtsheetData(
 
         # ゆとシートにアクセス
         ytsheetId: str = character["ytsheet_id"]
-        response: Response = get(f"{MakeYtsheetUrl(ytsheetId)}&mode=json")
+        try:
+            response: Response = get(
+                f"{MakeYtsheetUrl(ytsheetId)}&mode=json",
+                timeout=(5.0, 10.0),  # (接続, 読み込み) 秒
+            )
+        except ConnectTimeout:
+            publish_error_message(
+                {
+                    "message": "接続がタイムアウト",
+                    "id": player["id"],
+                    "ytsheet_id": ytsheetId,
+                }
+            )
+            continue
+        except ReadTimeout:
+            publish_error_message(
+                {
+                    "message": "レスポンス待ちでタイムアウト",
+                    "id": player["id"],
+                    "ytsheet_id": ytsheetId,
+                }
+            )
+            continue
 
         # ステータスコード200以外はエラー
         if response.status_code != 200:
