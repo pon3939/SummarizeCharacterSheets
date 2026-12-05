@@ -492,6 +492,18 @@ class PlayerCharacter:
             bool: True ヴァグランツ
         """
 
+        # 自動習得
+        for autoCombatFeat in self.AutoCombatFeats:
+            if any(
+                list(
+                    map(
+                        lambda x: autoCombatFeat.IsSameCombatSkill(x),
+                        sword_world.VAGRANTS_COMBAT_SKILLS,
+                    )
+                )
+            ):
+                return True
+
         if self.IsBattleDancer() and any(
             list(
                 map(
