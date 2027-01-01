@@ -654,11 +654,7 @@ Resources:
               - dynamodb:Scan
               - dynamodb:DescribeTable
               - dynamodb:UpdateTable
-            Resource: "*"
-            Condition:
-              StringLike:
-                dynamodb:TableName: !Sub ${AWS::StackName}_*
-
+            Resource: !Sub arn:${AWS::Partition}:dynamodb:${AWS::Region}:${AWS::AccountId}:table/${AWS::StackName}_*
   # 入れ子のStep Functions実行用ポリシー
   ExecutionChildStepFunctionsPolicy:
     Type: AWS::IAM::ManagedPolicy
